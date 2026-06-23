@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring Real Estate — Zoekvraag generator</title>
+<style>
+  :root{
+    --ink:#121212;
+    --ink-soft:#52524e;
+    --line:#e6e6e1;
+    --panel:#fafaf7;
+    --bg:#ffffff;
+    --green:#8cc63f;
+    --green-dark:#76ad2d;
+    --link:#1d6fd6;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Helvetica Neue",Arial,system-ui,sans-serif;
+    line-height:1.5;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 80px;}
+
+  header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px;}
+  .mark{
+    background:var(--ink);color:#fff;font-weight:800;letter-spacing:-.02em;
+    padding:7px 11px;border-radius:6px;line-height:1;font-size:15px;
+  }
+  .mark small{display:block;font-weight:600;font-size:9px;letter-spacing:.18em;opacity:.85;margin-top:2px;}
+  h1{font-size:21px;font-weight:800;letter-spacing:-.01em;margin:0;}
+  .sub{color:var(--ink-soft);font-size:14px;margin:4px 0 26px;max-width:62ch;}
+
+  .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:34px;align-items:start;}
+  @media(max-width:860px){.grid{grid-template-columns:1fr;gap:30px;}}
+
+  /* form */
+  .field{margin-bottom:18px;}
+  label{display:block;font-weight:700;font-size:12.5px;letter-spacing:.01em;margin-bottom:6px;}
+  .hint{font-weight:400;color:var(--ink-soft);font-size:11.5px;margin-left:4px;}
+  input[type=text],input[type=email],select,textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:8px;
+    padding:10px 12px;font:inherit;font-size:14px;color:var(--ink);background:#fff;
+    transition:border-color .15s;
+  }
+  textarea{resize:vertical;min-height:54px;}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green-dark);}
+  select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%23121212' stroke-width='1.6' fill='none'/></svg>");
+    background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;}
+
+  .seg{display:flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;}
+  .seg button{flex:1;border:0;background:#fff;padding:9px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink-soft);}
+  .seg button.on{background:var(--ink);color:#fff;}
+
+  .check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;margin-top:8px;}
+  .check input{width:16px;height:16px;accent-color:var(--green-dark);}
+
+  .crit-row{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+  .crit-row .tick{flex:0 0 auto;font-size:15px;}
+  .crit-row input{flex:1;}
+  .iconbtn{flex:0 0 auto;width:34px;height:38px;border:1.5px solid var(--line);background:#fff;border-radius:8px;
+    font-size:18px;line-height:1;cursor:pointer;color:var(--ink-soft);}
+  .iconbtn:hover{border-color:var(--ink);color:var(--ink);}
+  .addbtn{margin-top:2px;background:#fff;border:1.5px dashed var(--line);border-radius:8px;padding:9px 12px;
+    font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink-soft);width:100%;}
+  .addbtn:hover{border-color:var(--green-dark);color:var(--green-dark);}
+
+  .inline-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+  .ghost{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:7px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink-soft);}
+  .ghost:hover{border-color:var(--ink);color:var(--ink);}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 22px;}
+
+  /* preview */
+  .stickwrap{position:sticky;top:20px;}
+  .previewcard{
+    border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;
+    box-shadow:0 1px 0 rgba(0,0,0,.02);
+  }
+  .pv-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);}
+  .pv-logo{width:38px;height:38px;border-radius:6px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;text-align:center;line-height:1.05;}
+  .pv-name{font-weight:700;font-size:14px;}
+  .pv-meta{font-size:11.5px;color:var(--ink-soft);}
+  .pv-body{padding:16px 18px 20px;font-size:14px;white-space:pre-wrap;word-break:break-word;}
+  .pv-body .title{font-weight:800;display:block;margin-bottom:12px;}
+  .pv-body a,.pv-body .link,.pv-body .tags{color:var(--link);}
+  .pv-body .tags{display:block;margin-top:14px;font-weight:600;}
+  .greenbar{background:var(--green);color:#0b0b0b;font-weight:800;letter-spacing:.04em;font-size:13px;padding:7px 16px;}
+
+  .copyrow{display:flex;gap:10px;margin-top:14px;}
+  .copy{flex:1;background:var(--green);border:0;border-radius:9px;padding:13px;font:inherit;font-size:15px;font-weight:800;color:#0b0b0b;cursor:pointer;transition:background .15s;}
+  .copy:hover{background:var(--green-dark);color:#fff;}
+  .copy.done{background:var(--ink);color:#fff;}
+
+  .note{font-size:11.5px;color:var(--ink-soft);margin-top:10px;}
+  .label-row{display:flex;align-items:center;justify-content:space-between;}
+
+  .importbox{border:1.5px solid var(--ink);border-radius:var(--radius);padding:16px 16px 14px;margin-bottom:26px;background:var(--panel);}
+  .importbox label{font-size:13px;}
+  .importbox textarea{min-height:96px;margin-top:6px;}
+  .primary{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+  .primary:hover{background:#000;}
+  .primary:disabled{opacity:.5;cursor:default;}
+  #parseStatus{margin-top:0;align-self:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark">spring<small>REAL ESTATE</small></div>
+    <h1>Zoekvraag generator</h1>
+  </header>
+  <p class="sub">Vul de velden in volgens het vaste format. Rechts verschijnt live de post. Klik op <strong>Kopiëren voor Buffer</strong> en plak in Buffer.</p>
+
+  <div class="toolbar">
+    <button class="ghost" id="fillExample">Voorbeeld invullen</button>
+    <button class="ghost" id="clearAll">Alles wissen</button>
+  </div>
+
+  <div class="importbox">
+    <label>Plak de volledige zoekvraag <span class="hint">de hele tekst zoals je 'm uitstuurt — de velden vullen zich automatisch</span></label>
+    <textarea id="raw" placeholder="Geachte collega,&#10;Namens onze opdrachtgever … zijn wij op zoek naar …"></textarea>
+    <div class="inline-actions">
+      <button class="primary" id="parseBtn">Automatisch invullen</button>
+      <span id="parseStatus" class="note"></span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- ============ FORM ============ -->
+    <section>
+      <div class="field">
+        <label>Locatie <span class="hint">bv. Hoofddorp, Utrecht Oost</span></label>
+        <input type="text" id="locatie" placeholder="Hoofddorp">
+      </div>
+
+      <div class="field">
+        <label>Type ruimte <span class="hint">bv. Kantoorruimte</span></label>
+        <input type="text" id="type" placeholder="Kantoorruimte">
+      </div>
+
+      <div class="field">
+        <label>Opdrachtgever</label>
+        <div class="seg" id="seg">
+          <button data-mode="anon" class="on">Anoniem</button>
+          <button data-mode="naam">Naam noemen</button>
+        </div>
+
+        <div id="anonBox" style="margin-top:10px;">
+          <input type="text" id="anonDesc" placeholder="Optionele omschrijving, bv. een business-to-business leverancier">
+        </div>
+
+        <div id="naamBox" style="margin-top:10px;display:none;">
+          <input type="text" id="klant" placeholder="Naam opdrachtgever, bv. Studio HENK">
+          <label class="check"><input type="checkbox" id="klantInTitel"> Naam ook in de kop tonen</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label style="margin-bottom:0;">Kop / titel</label>
+          <button class="ghost" id="genTitle">↻ Standaard kop</button>
+        </div>
+        <input type="text" id="kop" placeholder="Kantoorruimte gezocht in Hoofddorp" style="margin-top:6px;">
+      </div>
+
+      <div class="field">
+        <label>Omschrijving in de introzin <span class="hint">het woord na "op zoek naar een …"</span></label>
+        <input type="text" id="introWoord" placeholder="ruimte" value="ruimte">
+      </div>
+
+      <div class="field">
+        <label>Buffer-link <span class="hint">de buff.ly-link</span></label>
+        <input type="text" id="link" placeholder="https://buff.ly/...">
+      </div>
+
+      <div class="field">
+        <label>Criteria <span class="hint">elk regeltje krijgt een ✅</span></label>
+        <div id="critList"></div>
+        <button class="addbtn" id="addCrit">+ Criterium toevoegen</button>
+      </div>
+
+      <div class="field">
+        <label>E-mailadres makelaar</label>
+        <input type="email" id="email" placeholder="naam@springrealestate.com">
+      </div>
+
+      <div class="field">
+        <label>Telefoon / kantoor</label>
+        <select id="telSelect">
+          <option value="+31 (0)20 658 95 98">Amsterdam — +31 (0)20 658 95 98</option>
+          <option value="+31 (0)30 727 12 70">Utrecht — +31 (0)30 727 12 70</option>
+          <option value="custom">Ander nummer…</option>
+        </select>
+        <input type="text" id="telCustom" placeholder="+31 ..." style="margin-top:8px;display:none;">
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label style="margin-bottom:0;">Hashtags</label>
+          <button class="ghost" id="genTags">↻ Standaard hashtags</button>
+        </div>
+        <textarea id="hashtags" placeholder="#SpringRealEstate #Zoekvraag #Hoofddorp #Kantoorruimte"></textarea>
+      </div>
+    </section>
+
+    <!-- ============ PREVIEW ============ -->
+    <section>
+      <div class="stickwrap">
+        <div class="previewcard">
+          <div class="pv-head">
+            <div class="pv-logo">spring</div>
+            <div>
+              <div class="pv-name">Spring Real Estate</div>
+              <div class="pv-meta">11.180 volgers · zojuist</div>
+            </div>
+          </div>
+          <div class="pv-body" id="preview"></div>
+          <div class="greenbar">ZOEKVRAAG</div>
+        </div>
+
+        <div class="copyrow">
+          <button class="copy" id="copyBtn">Kopiëren voor Buffer</button>
+        </div>
+        <p class="note">De visual maak je los in InDesign en voeg je in Buffer toe als afbeelding. Deze tool levert alleen de tekst.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var mode = "anon";
+  var titleTouched = false;   // user handmatig kop aangepast?
+  var tagsTouched  = false;   // user handmatig hashtags aangepast?
+
+  var $ = function(id){return document.getElementById(id);};
+
+  // ---- criteria rows ----
+  var critList = $("critList");
+  function addCrit(val){
+    var row = document.createElement("div");
+    row.className = "crit-row";
+    row.innerHTML = '<span class="tick">✅</span>'+
+      '<input type="text" placeholder="bv. Ca. 1.200 m² kantoorruimte">'+
+      '<button class="iconbtn" title="Verwijderen">−</button>';
+    var inp = row.querySelector("input");
+    if(val) inp.value = val;
+    inp.addEventListener("input", render);
+    row.querySelector("button").addEventListener("click", function(){
+      if(critList.children.length>1){ row.remove(); render(); }
+      else { inp.value=""; render(); }
+    });
+    critList.appendChild(row);
+    return inp;
+  }
+  function getCriteria(){
+    return Array.prototype.map.call(critList.querySelectorAll("input"), function(i){return i.value.trim();})
+      .filter(function(v){return v.length;});
+  }
+
+  // ---- helpers ----
+  function cap(s){return s? s.charAt(0).toUpperCase()+s.slice(1):s;}
+  function tagify(s){
+    // "Utrecht Oost" -> "Utrecht" : neem eerste woord, strip leestekens
+    if(!s) return "";
+    var first = s.trim().split(/[\s,\/]+/)[0];
+    return "#"+first.replace(/[^A-Za-zÀ-ÿ0-9]/g,"");
+  }
+
+  function defaultTitle(){
+    var type = cap($("type").value.trim()) || "Ruimte";
+    var loc  = $("locatie").value.trim() || "…";
+    if(mode==="naam" && $("klantInTitel").checked && $("klant").value.trim()){
+      return type+" gezocht voor "+$("klant").value.trim()+" in "+loc;
+    }
+    return type+" gezocht in "+loc;
+  }
+  function defaultTags(){
+    var t = ["#SpringRealEstate","#Zoekvraag"];
+    var loc = tagify($("locatie").value); if(loc.length>1) t.push(loc);
+    var type = tagify($("type").value); if(type.length>1) t.push(type);
+    return t.join(" ");
+  }
+
+  function clientPhrase(){
+    if(mode==="naam"){
+      var k = $("klant").value.trim();
+      return k ? "onze opdrachtgever "+k : "onze opdrachtgever";
+    }
+    var d = $("anonDesc").value.trim();
+    return d ? "één van onze opdrachtgevers, "+d+"," : "één van onze opdrachtgevers";
+  }
+  function phone(){
+    var v = $("telSelect").value;
+    return v==="custom" ? $("telCustom").value.trim() : v;
+  }
+
+  // ---- build plain text ----
+  function buildText(){
+    var title = $("kop").value.trim() || defaultTitle();
+    var introWoord = $("introWoord").value.trim() || "ruimte";
+    var link = $("link").value.trim() || "[link]";
+    var crit = getCriteria();
+    var email = $("email").value.trim() || "[e-mailadres]";
+    var tel = phone() || "[telefoonnummer]";
+    var tags = ($("hashtags").value.trim() || defaultTags());
+
+    var lines = [];
+    lines.push(title);
+    lines.push("");
+    lines.push("Namens "+clientPhrase()+" zijn wij op zoek naar een "+introWoord+" die aan de volgende criteria dient te voldoen: "+link);
+    lines.push("");
+    if(crit.length){
+      crit.forEach(function(c){ lines.push("✅ "+c); });
+    } else {
+      lines.push("✅ …");
+    }
+    lines.push("");
+    lines.push("Graag ontvangen wij de projectinformatie van mogelijk geschikte objecten zo snel mogelijk per e-mail. Deze kunt u versturen naar "+email+".");
+    lines.push("");
+    lines.push("Voor vragen kunt u contact opnemen via "+tel+".");
+    lines.push("");
+    lines.push(tags);
+    return lines.join("\n");
+  }
+
+  // ---- preview render (with light styling for link/tags) ----
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function render(){
+    if(!titleTouched) $("kop").value = defaultTitle();
+    if(!tagsTouched)  $("hashtags").value = defaultTags();
+
+    var txt = buildText();
+    var pv = $("preview");
+    var lines = txt.split("\n");
+    var html = "";
+    lines.forEach(function(l, idx){
+      var safe = esc(l);
+      // link blauw
+      safe = safe.replace(/(https?:\/\/[^\s]+)/g,'<span class="link">$1</span>');
+      // e-mail blauw
+      safe = safe.replace(/([\w.+-]+@[\w.-]+\.\w+)/g,'<span class="link">$1</span>');
+      if(idx===0){ html += '<span class="title">'+safe+'</span>'; return; }
+      if(/^#/.test(l)){ html += '<span class="tags">'+safe+'</span>'; return; }
+      html += safe+"\n";
+    });
+    pv.innerHTML = html;
+  }
+
+  // ---- segment toggle ----
+  Array.prototype.forEach.call($("seg").children, function(b){
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call($("seg").children, function(x){x.classList.remove("on");});
+      b.classList.add("on");
+      mode = b.getAttribute("data-mode");
+      $("anonBox").style.display = mode==="anon" ? "" : "none";
+      $("naamBox").style.display = mode==="naam" ? "" : "none";
+      render();
+    });
+  });
+
+  // ---- listeners ----
+  ["locatie","type","anonDesc","klant","introWoord","link","email","telCustom"].forEach(function(id){
+    $(id).addEventListener("input", render);
+  });
+  $("klantInTitel").addEventListener("change", render);
+  $("telSelect").addEventListener("change", function(){
+    $("telCustom").style.display = $("telSelect").value==="custom" ? "" : "none";
+    render();
+  });
+  $("kop").addEventListener("input", function(){ titleTouched = $("kop").value.trim().length>0; render(); });
+  $("hashtags").addEventListener("input", function(){ tagsTouched = $("hashtags").value.trim().length>0; render(); });
+  $("genTitle").addEventListener("click", function(){ titleTouched=false; $("kop").value=defaultTitle(); render(); });
+  $("genTags").addEventListener("click", function(){ tagsTouched=false; $("hashtags").value=defaultTags(); render(); });
+  $("addCrit").addEventListener("click", function(){ addCrit("").focus(); });
+
+  // ---- copy ----
+  $("copyBtn").addEventListener("click", function(){
+    var txt = buildText();
+    var btn = this;
+    var done = function(){ btn.textContent="✓ Gekopieerd"; btn.classList.add("done");
+      setTimeout(function(){ btn.textContent="Kopiëren voor Buffer"; btn.classList.remove("done"); },1800); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt); done(); });
+    } else { fallback(txt); done(); }
+  });
+  function fallback(txt){
+    var ta=document.createElement("textarea"); ta.value=txt;
+    ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta);
+  }
+
+  // ---- example + clear ----
+  $("fillExample").addEventListener("click", function(){
+    titleTouched=false; tagsTouched=false;
+    mode="naam";
+    $("seg").children[0].classList.remove("on"); $("seg").children[1].classList.add("on");
+    $("anonBox").style.display="none"; $("naamBox").style.display="";
+    $("locatie").value="Woerden";
+    $("type").value="Kantoorruimte";
+    $("klant").value="Luxs";
+    $("klantInTitel").checked=true;
+    $("introWoord").value="kantoorruimte";
+    $("link").value="https://buff.ly/UaSsWjA";
+    $("email").value="rolf.vermeer@springrealestate.com";
+    $("telSelect").value="+31 (0)30 727 12 70"; $("telCustom").style.display="none";
+    critList.innerHTML="";
+    addCrit("Locatie: Woerden, in of aan de rand van het centrum");
+    addCrit("Ca. 400 m² - 450 m² kantoorruimte");
+    addCrit("Bij voorkeur turn-key");
+    render();
+  });
+  $("clearAll").addEventListener("click", function(){
+    titleTouched=false; tagsTouched=false; mode="anon";
+    $("seg").children[1].classList.remove("on"); $("seg").children[0].classList.add("on");
+    $("anonBox").style.display=""; $("naamBox").style.display="none";
+    ["locatie","type","anonDesc","klant","link","email","telCustom","kop","hashtags"].forEach(function(id){$(id).value="";});
+    $("introWoord").value="ruimte"; $("klantInTitel").checked=false;
+    $("telSelect").value="+31 (0)20 658 95 98"; $("telCustom").style.display="none";
+    critList.innerHTML=""; addCrit(""); addCrit(""); addCrit("");
+    render();
+  });
+
+  // ---- automatisch invullen via Claude ----
+  function setMode(m){
+    mode=m;
+    $("seg").children[0].classList.toggle("on", m==="anon");
+    $("seg").children[1].classList.toggle("on", m==="naam");
+    $("anonBox").style.display = m==="anon" ? "" : "none";
+    $("naamBox").style.display = m==="naam" ? "" : "none";
+  }
+  function applyParsed(o){
+    if(o.anoniem===false || (o.klantNaam && o.klantNaam.length)){
+      setMode("naam");
+      $("klant").value = o.klantNaam || "";
+      $("klantInTitel").checked = !!o.klantInTitel;
+    } else {
+      setMode("anon");
+      $("anonDesc").value = o.anonDesc || "";
+    }
+    $("locatie").value   = o.locatie   || "";
+    $("type").value      = o.type      || "";
+    $("introWoord").value= o.introWoord|| "ruimte";
+    $("email").value     = o.email     || "";
+    if(o.link) $("link").value = o.link;
+
+    var tel = (o.telefoon||"").trim();
+    if(tel==="+31 (0)20 658 95 98" || tel==="+31 (0)30 727 12 70"){
+      $("telSelect").value = tel; $("telCustom").style.display="none";
+    } else if(tel){
+      $("telSelect").value = "custom"; $("telCustom").style.display=""; $("telCustom").value = tel;
+    }
+
+    critList.innerHTML="";
+    var crit = Array.isArray(o.criteria) ? o.criteria : [];
+    if(!crit.length) crit=[""];
+    crit.forEach(function(c){ addCrit(c); });
+
+    if(o.kop){ titleTouched=true; $("kop").value=o.kop; }
+    if(o.hashtags){ tagsTouched=true; $("hashtags").value=o.hashtags; }
+    render();
+  }
+
+  var PARSE_SYSTEM =
+    "Je zet een uitgeschreven zoekvraag van bedrijfsmakelaar Spring Real Estate om naar een korte LinkedIn/social post. "+
+    "Geef UITSLUITEND geldige JSON terug (geen markdown, geen uitleg, geen ```), met deze velden: "+
+    "kop (string), klantNaam (string of leeg), klantInTitel (boolean), anoniem (boolean), anonDesc (string of leeg), "+
+    "introWoord (string), locatie (string), type (string), criteria (array van strings), email (string), telefoon (string), hashtags (string).\n\n"+
+    "REGELS:\n"+
+    "- kop: '{Type} gezocht in {stad}', bv. 'Behandel-/ kantoorruimte gezocht in Amsterdam'. Gebruik alleen de hoofdstad/regio, niet alle wijken. Zet de opdrachtgevernaam ALLEEN in de kop ('... gezocht voor {naam} in {stad}') als dat natuurlijk past; zet klantInTitel dan true.\n"+
+    "- anoniem: true als er geen opdrachtgever bij naam genoemd wordt ('een van onze opdrachtgevers'); zet anonDesc als er wel een omschrijving staat (bv. 'een business-to-business leverancier'). Bij een echte naam: anoniem=false en klantNaam invullen.\n"+
+    "- introWoord: het type ruimte zoals het in de zin 'op zoek naar een ___' staat, bv. 'behandel-/ kantoorruimte'.\n"+
+    "- criteria: DIK IN tot 3 a 5 korte ✅-regels (zonder het vinkje zelf). Begin met de locatie, dan de oppervlakte, dan eventueel parkeren en aanvaarding, en hooguit 1-2 harde eisen uit de bijzonderheden (bv. 'Begane grond (harde eis)'). Houd elke regel kort. Laat 'Verwerving: Huur' en bijzaken weg. Verwijder toevoegingen als '(geen vereiste)'.\n"+
+    "- email en telefoon: haal uit de tekst.\n"+
+    "- hashtags: '#SpringRealEstate #Zoekvraag #{stad} #{type}'. Splits een dubbel type in losse tags (bv. #Behandelruimte #Kantoorruimte).\n"+
+    "- type: het kerntype voor de hashtag/kop, bv. 'Kantoorruimte'.";
+
+  async function parseRaw(){
+    var raw = $("raw").value.trim();
+    var status = $("parseStatus"), btn = $("parseBtn");
+    if(!raw){ status.textContent="Plak eerst de zoekvraag hierboven."; return; }
+    btn.disabled=true; btn.textContent="Bezig…"; status.textContent="Claude leest de zoekvraag…";
+    try{
+      var res = await fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          model:"claude-sonnet-4-6",
+          max_tokens:1000,
+          system:PARSE_SYSTEM,
+          messages:[{role:"user",content:raw}]
+        })
+      });
+      var data = await res.json();
+      var text = (data.content||[]).filter(function(b){return b.type==="text";}).map(function(b){return b.text;}).join("\n");
+      var clean = text.replace(/```json/g,"").replace(/```/g,"").trim();
+      var obj = JSON.parse(clean);
+      applyParsed(obj);
+      status.textContent="Ingevuld ✓ — controleer de velden en vul de Buffer-link aan.";
+    }catch(e){
+      status.textContent="Automatisch invullen lukte niet — vul de velden handmatig in.";
+    }
+    btn.disabled=false; btn.textContent="Automatisch invullen";
+  }
+  $("parseBtn").addEventListener("click", parseRaw);
+
+  // init
+  addCrit(""); addCrit(""); addCrit("");
+  render();
+})();
+</script>
+</body>
+</html>
